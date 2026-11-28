@@ -27,14 +27,14 @@ The production preview runs at http://127.0.0.1:4174. Serve `dist/` through HTTP
 - `src/main.jsx`: invitation components, calendar download, gallery, music controls, and guest response builder.
 - `src/PetalScene.jsx`: lazy-loaded Three.js petals, suspended offscreen and disabled for reduced motion.
 - `src/style.css`: responsive layout and animation styling.
-- `public/assets/`: optimized photographs and save-the-date montage.
+- `public/assets/`: optimized photographs and save-the-date video.
 - `.openai/hosting.json`: existing Sites project identity and static deployment configuration.
 
 The calendar and invitation copy currently use 13 September 2026. Update their date text in `src/main.jsx` alongside the content configuration when changing the event date.
 
 ## Media and music
 
-The couple portraits and editorial images are AI-generated. The hero uses the user-supplied 10-second video, bundled as `public/assets/wedding-hero.mp4`. Its original audio track has been removed without re-encoding the video. A subtle gradient and save-the-date text overlay are rendered by the website. The separate music control plays the configured song. Image scaling and zoom effects are disabled.
+The couple portraits and editorial images are AI-generated. The hero uses the user-supplied 10-second video, bundled as `public/assets/wedding-hero.mp4` and displayed in full 16:9 framing without cropping. Its original audio track has been removed without re-encoding the video. A subtle gradient and save-the-date text overlay are rendered by the website. The separate music control plays the configured song. Image scaling and zoom effects are disabled.
 
 Music uses a native audio element with looping and play/pause controls. The user-supplied Thudakam Mangalyam MP3 is bundled at `public/assets/thudakam-mangalyam.mp3` and configured in `src/content.js`. Guests click Music to start playback and click again to pause. No YouTube iframe or video popup is used. To replace the song, update `wedding.audioSrc` with the new asset URL.
 
