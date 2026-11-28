@@ -3,7 +3,7 @@ export const wedding = {
   bride: 'Soumya Raveendran',
   date: '13 September 2026',
   venue: 'Prasannalakshmi Kalyana Mandapam',
-  audioSrc: null,
+  audioSrc: '/assets/thudakam-mangalyam.mp3',
   rsvpPhone: '',
 };
 export const photos = [

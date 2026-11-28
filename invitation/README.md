@@ -34,9 +34,9 @@ The calendar and invitation copy currently use 13 September 2026. Update their d
 
 ## Media and music
 
-The couple portraits and editorial images are AI-generated. The hero is a 16.4-second photo montage with fixed framing and crossfades, not live-action footage. Image scaling and zoom effects are disabled.
+The couple portraits and editorial images are AI-generated. The hero uses the user-supplied 10-second video, bundled as `public/assets/wedding-hero.mp4`. Its original audio track has been removed without re-encoding the video. A subtle gradient and save-the-date text overlay are rendered by the website. The separate music control plays the configured song. Image scaling and zoom effects are disabled.
 
-Music uses a native audio element with looping and play/pause controls. No YouTube iframe, video popup, or downloaded movie soundtrack is included. To configure the selected song, place an authorised audio file in `public/assets/` and set `wedding.audioSrc` in `src/content.js` to its URL. Until then, the music button opens a local audio-file picker. That file stays in browser memory and is not uploaded or persisted.
+Music uses a native audio element with looping and play/pause controls. The user-supplied Thudakam Mangalyam MP3 is bundled at `public/assets/thudakam-mangalyam.mp3` and configured in `src/content.js`. Guests click Music to start playback and click again to pause. No YouTube iframe or video popup is used. To replace the song, update `wedding.audioSrc` with the new asset URL.
 
 Original source images and temporary local media tools are preserved on disk but excluded from Git. The application only requires the optimized assets in `public/assets/`.
 
@@ -44,12 +44,12 @@ Original source images and temporary local media tools are preserved on disk but
 
 - Muhurtham, family-specific ritual sequence, and sadya/reception times.
 - Full venue address and exact Google Maps link; the current link searches by name.
-- Authorised song audio file, final photographs, and RSVP destination.
+- Final photographs and RSVP destination.
 
 The calendar exports an all-day event. The RSVP form creates a copyable message; it does not send or store responses. No backend or secrets are required.
 
 ## Validation
 
-Production build and formatting checks are the pre-commit checks. Browser checks covered React startup, the Three.js canvas, fixed photo transforms, the four-photo gallery, event filters/details, mobile navigation, RSVP message generation, and no horizontal overflow at 390px. Audio playback with the final song awaits its file.
+Production build and formatting checks are the pre-commit checks. Browser checks covered React startup, the Three.js canvas, fixed photo transforms, the four-photo gallery, event filters/details, mobile navigation, RSVP message generation, and no horizontal overflow at 390px. The supplied song is connected to the native audio control.
 
 Publication has not completed; no public deployment is claimed.

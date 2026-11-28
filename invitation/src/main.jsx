@@ -153,13 +153,20 @@ function Hero() {
           playsInline
           autoPlay={!reduced}
           preload="metadata"
-          poster="/assets/couple.webp"
+          poster="/assets/wedding-hero.webp"
           aria-label="Jithin and Soumya save the date film"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
         >
-          <source src="/assets/save-the-date.mp4" type="video/mp4" />
+          <source src="/assets/wedding-hero.mp4" type="video/mp4" />
         </video>
+        <div className="hero-film-overlay">
+          <span className="hero-film-label">SAVE THE DATE</span>
+          <p className="hero-film-names">
+            Jithin <span>&</span> Soumya
+          </p>
+          <span className="hero-film-date">13 SEPTEMBER 2026 · KERALA</span>
+        </div>
         {!reduced && (
           <Suspense fallback={null}>
             <PetalScene />
