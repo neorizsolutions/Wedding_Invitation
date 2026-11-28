@@ -11,34 +11,38 @@ import {
 import './style.css';
 const PetalScene = lazy(() => import('./PetalScene.jsx'));
 import { wedding, photos, events } from './content.js';
+
 function Reveal({ children, className = '', delay = 0, as = 'div' }) {
   const reduced = useReducedMotion();
   const Component = motion[as] || motion.div;
   return (
     <Component
       className={className}
-      initial={reduced ? false : { opacity: 0, y: 22 }}
+      initial={reduced ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </Component>
   );
 }
+
 function Music() {
-  const input = useRef(),
-    audio = useRef(),
-    blob = useRef();
-  const [source, setSource] = useState(wedding.audioSrc),
-    [playing, setPlaying] = useState(false),
-    [status, setStatus] = useState('');
+  const input = useRef();
+  const audio = useRef();
+  const blob = useRef();
+  const [source, setSource] = useState(wedding.audioSrc);
+  const [playing, setPlaying] = useState(false);
+  const [status, setStatus] = useState('');
+
   useEffect(
     () => () => {
       if (blob.current) URL.revokeObjectURL(blob.current);
     },
     [],
   );
+
   async function toggle() {
     if (!source) {
       input.current.click();
@@ -57,11 +61,12 @@ function Music() {
       input.current.click();
     }
   }
+
   function choose(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('audio/')) {
-      setStatus('Please choos an audio file.');
+      setStatus('Please choose an audio file.');
       return;
     }
     if (blob.current) URL.revokeObjectURL(blob.current);
@@ -69,9 +74,11 @@ function Music() {
     setSource(blob.current);
     setStatus('');
   }
+
   return (
     <div className="music-control">
       <button
+        type="button"
         className={'music-button ' + (playing ? 'playing' : '')}
         onClick={toggle}
         aria-label={
@@ -110,11 +117,12 @@ function Music() {
         src={source || undefined}
         loop
         onCanPlay={() => {
-          if (blob.current)
+          if (blob.current) {
             audio.current
               .play()
               .then(() => setPlaying(true))
               .catch(() => setPlaying(false));
+          }
         }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -126,26 +134,20 @@ function Music() {
     </div>
   );
 }
+
 function Hero() {
-  const video = useRef(),
-    [playing, setPlaying] = useState(false),
-    reduced = useReducedMotion();
+  const video = useRef();
+  const [playing, setPlaying] = useState(false);
+  const reduced = useReducedMotion();
+
   useEffect(() => {
     if (reduced) video.current?.pause();
-    else video.current?.play().catch(() => { });
+    else video.current?.play().catch(() => {});
   }, [reduced]);
+
   return (
     <section className="hero" id="home">
-      <Reveal className="hero-topline">
-        <span>WE’RE GETTING MARRIED</span>
-        <span>13 SEPTEMBER 2026</span>
-      </Reveal>
-      <motion.div
-        className="film-frame"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1 }}
-      >
+      <div className="hero-stage">
         <video
           ref={video}
           muted
@@ -154,71 +156,49 @@ function Hero() {
           autoPlay={!reduced}
           preload="metadata"
           poster="/assets/wedding-hero.webp"
-          aria-label="Jithin and Soumya save the date film"
+          aria-label="Jithin Krishna and Soumya Raveendran wedding film"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
         >
           <source src="/assets/wedding-hero.mp4" type="video/mp4" />
         </video>
-        <div className="hero-film-overlay">
-          <span className="hero-film-label">SAVE THE DATE</span>
-          <p className="hero-film-names">
-            Jithin <span>&</span> Soumya
-          </p>
-          <span className="hero-film-date">13 SEPTEMBER 2026 · KERALA</span>
-        </div>
+        <div className="hero-scrim" aria-hidden="true" />
         {!reduced && (
           <Suspense fallback={null}>
             <PetalScene />
           </Suspense>
         )}
+        <motion.div
+          className="hero-overlay"
+          initial={reduced ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <h1 className="hero-names">
+            <span className="name-group">{wedding.groom}</span>{' '}
+            <span className="name-group">
+              <span className="name-amp">&amp;</span> {wedding.bride}
+            </span>
+          </h1>
+          <p className="hero-date">{wedding.date}</p>
+        </motion.div>
         <button
+          type="button"
           className="video-control"
           onClick={() =>
             video.current.paused
-              ? video.current.play().catch(() => { })
+              ? video.current.play().catch(() => {})
               : video.current.pause()
           }
-          aria-label={
-            playing ? 'Pause save the date film' : 'Play save the date film'
-          }
+          aria-label={playing ? 'Pause wedding film' : 'Play wedding film'}
         >
-          {playing ? 'Ⅱ Pause film' : '▷ Play film'}
+          {playing ? 'Ⅱ Pause' : '▷ Play'}
         </button>
-      </motion.div>
-      <div className="hero-bottom">
-        <h1>
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15 }}
-            className="title-line"
-          >
-            Jithin Krishna
-          </motion.span>
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="title-line serif"
-          >
-            & Soumya Raveendran
-          </motion.span>
-        </h1>
-        <Reveal delay={0.2}>
-          <p>
-            We’re starting a new chapter.
-            <br />
-            We’d love you to be there.
-          </p>
-          <a className="text-link" href="#celebrations">
-            The wedding details ↓
-          </a>
-        </Reveal>
       </div>
     </section>
   );
 }
+
 function Calendar() {
   function download() {
     const stamp = new Date()
@@ -249,34 +229,39 @@ function Calendar() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
+
   return (
-    <section className="date-section">
+    <section className="date-section" aria-labelledby="date-heading">
       <Reveal>
-        <span className="eyebrow">KEEP THE DAY FREE</span>
-        <div className="big-date">
-          <span>13</span>
-          <div>
-            SEPTEMBER<strong>2026</strong>
-            <small>SUNDAY</small>
-          </div>
-        </div>
-        <p>Sunday, 13 September. We hope you can make it.</p>
-        <button className="button outline" onClick={download}>
+        <h2 id="date-heading" className="big-date">
+          <span className="big-day">13</span>
+          <span className="big-month">
+            September <strong>2026</strong>
+            <small>Sunday</small>
+          </span>
+        </h2>
+        <p className="date-note">
+          Sunday, 13 September 2026. We hope you can join us.
+        </p>
+        <button type="button" className="button" onClick={download}>
           Add to your calendar ＋
         </button>
       </Reveal>
     </section>
   );
 }
+
 function Events() {
-  const [filter, setFilter] = useState('all'),
-    [expanded, setExpanded] = useState(null);
+  const [filter, setFilter] = useState('all');
+  const [expanded, setExpanded] = useState(null);
+
   return (
     <section className="celebrations section" id="celebrations">
       <Reveal className="section-heading">
-        <span className="eyebrow">SUNDAY, 13 SEPTEMBER</span>
-        <h2>The wedding day.</h2>
-        <p>A few traditions, our favourite people, and lunch together.</p>
+        <h2>The wedding day</h2>
+        <p>
+          Join us on Sunday, 13 September 2026 for the ceremonies and sadya.
+        </p>
       </Reveal>
       <div className="event-tabs" role="group" aria-label="Filter celebrations">
         {[
@@ -285,6 +270,7 @@ function Events() {
           ['feast', 'The feast'],
         ].map(([id, text]) => (
           <button
+            type="button"
             key={id}
             className={filter === id ? 'active' : ''}
             aria-pressed={filter === id}
@@ -308,7 +294,7 @@ function Events() {
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.4, delay: i * 0.05 }}
+                transition={{ duration: 0.35, delay: i * 0.05 }}
               >
                 <div className="event-image">
                   <img
@@ -316,7 +302,6 @@ function Events() {
                     alt={e.title}
                     loading="lazy"
                   />
-                  <span className="event-tag">{e.label}</span>
                 </div>
                 <div className="event-body">
                   <span className="event-ml" lang="ml">
@@ -325,6 +310,7 @@ function Events() {
                   <h3>{e.title}</h3>
                   <p>{e.description}</p>
                   <button
+                    type="button"
                     className="event-expand"
                     aria-expanded={expanded === e.id}
                     aria-controls={'detail-' + e.id}
@@ -350,10 +336,6 @@ function Events() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                  <div className="event-meta">
-                    <span>13 SEP 2026</span>
-                    <span>{e.meta}</span>
-                  </div>
                 </div>
               </motion.article>
             ))}
@@ -362,8 +344,10 @@ function Events() {
     </section>
   );
 }
+
 function Lightbox({ index, setIndex, onClose }) {
   const dialog = useRef();
+
   useEffect(() => {
     const el = dialog.current;
     el.showModal();
@@ -374,7 +358,9 @@ function Lightbox({ index, setIndex, onClose }) {
       el.close();
     };
   }, []);
+
   const p = photos[index];
+
   return (
     <dialog
       id="lightbox"
@@ -389,11 +375,13 @@ function Lightbox({ index, setIndex, onClose }) {
       }}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') setIndex((index + 1) % photos.length);
-        if (e.key === 'ArrowLeft')
+        if (e.key === 'ArrowLeft') {
           setIndex((index + photos.length - 1) % photos.length);
+        }
       }}
     >
       <button
+        type="button"
         className="lightbox-close"
         onClick={onClose}
         aria-label="Close gallery"
@@ -401,6 +389,7 @@ function Lightbox({ index, setIndex, onClose }) {
         ×
       </button>
       <button
+        type="button"
         className="lightbox-prev"
         onClick={() => setIndex((index + photos.length - 1) % photos.length)}
         aria-label="Previous image"
@@ -427,6 +416,7 @@ function Lightbox({ index, setIndex, onClose }) {
         </figcaption>
       </figure>
       <button
+        type="button"
         className="lightbox-next"
         onClick={() => setIndex((index + 1) % photos.length)}
         aria-label="Next image"
@@ -436,30 +426,25 @@ function Lightbox({ index, setIndex, onClose }) {
     </dialog>
   );
 }
+
 function Gallery() {
-  const [index, setIndex] = useState(null),
-    trigger = useRef();
+  const [index, setIndex] = useState(null);
+  const trigger = useRef();
+
   return (
     <section className="gallery section" id="gallery">
-      <Reveal className="gallery-heading">
-        <div>
-          <span className="eyebrow">THE PHOTO ALBUM</span>
-          <h2>A little of us.</h2>
-        </div>
-        <p>
-          Some quiet moments.
-          <br />
-          Some very happy ones.
-        </p>
+      <Reveal className="section-heading">
+        <h2>Moments together</h2>
       </Reveal>
       <div className="couple-gallery">
         {photos.map((p, i) => (
           <Reveal
             key={p.src}
             className={'photo-block photo-' + i}
-            delay={(i % 2) * 0.1}
+            delay={(i % 2) * 0.08}
           >
             <button
+              type="button"
               className="couple-photo"
               onClick={(e) => {
                 trigger.current = e.currentTarget;
@@ -472,10 +457,7 @@ function Gallery() {
                 ＋
               </span>
             </button>
-            <div className="photo-description">
-              <span>{p.caption}</span>
-              <span>0{i + 1}</span>
-            </div>
+            <p className="photo-description">{p.caption}</p>
           </Reveal>
         ))}
       </div>
@@ -492,31 +474,41 @@ function Gallery() {
     </section>
   );
 }
+
 function RSVP() {
-  const [attending, setAttending] = useState('yes'),
-    [response, setResponse] = useState(''),
-    [status, setStatus] = useState('');
+  const [attending, setAttending] = useState('yes');
+  const [response, setResponse] = useState('');
+  const [status, setStatus] = useState('');
+
   function submit(e) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget),
-      name = String(data.get('name')).trim();
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get('name')).trim();
     if (!name) {
       e.currentTarget.elements.name.focus();
       return;
     }
-    const count = data.get('guests'),
-      note = String(data.get('message')).trim();
+    const count = data.get('guests');
+    const note = String(data.get('message')).trim();
     setResponse(
-      `Dear Jithin & Soumya,\n\n${attending === 'yes' ? `I would love to attend your wedding on 13 September 2026. ${count === '1' ? 'I will be attending.' : `We will be ${count} guests, including me.`}` : 'I am sorry I cannot attend. Sending you both love and blessings.'}${note ? '\n\n' + note : ''}\n\nWith love,\n${name}`,
+      `Dear Jithin & Soumya,\n\n${
+        attending === 'yes'
+          ? `I would love to attend your wedding on 13 September 2026. ${
+              count === '1'
+                ? 'I will be attending.'
+                : `We will be ${count} guests, including me.`
+            }`
+          : 'I am sorry I cannot attend. Sending you both love and blessings.'
+      }${note ? '\n\n' + note : ''}\n\nWith love,\n${name}`,
     );
     setStatus('Your message is ready to share with the couple.');
   }
+
   return (
     <section className="rsvp section" id="rsvp">
       <Reveal className="rsvp-copy">
-        <span className="eyebrow">LET US KNOW</span>
         <h2>Will you be there?</h2>
-        <p>Leave your name and a little note for us.</p>
+        <p>Leave your name and a note for us.</p>
         <p className="ml" lang="ml">
           നിങ്ങളും കൂടെയുണ്ടാകണം.
         </p>
@@ -616,18 +608,34 @@ function RSVP() {
     </section>
   );
 }
+
 function App() {
-  const [menu, setMenu] = useState(false),
-    [shareStatus, setShareStatus] = useState('');
-  const { scrollYProgress } = useScroll(),
-    progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+  const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 36);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   useEffect(() => {
     const old = document.body.style.overflow;
     if (menu) document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMenu(false);
+    };
+    if (menu) window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = old;
+      window.removeEventListener('keydown', onKey);
     };
   }, [menu]);
+
   async function share() {
     const data = {
       title: 'Jithin & Soumya — The Wedding',
@@ -641,27 +649,32 @@ function App() {
         setShareStatus('Invitation copied.');
       }
     } catch (e) {
-      if (e.name !== 'AbortError')
+      if (e.name !== 'AbortError') {
         setShareStatus('Copy the page address to share this invitation.');
+      }
     }
   }
+
+  const navItems = [
+    ['invitation', 'Invitation'],
+    ['celebrations', 'Celebrations'],
+    ['gallery', 'Moments'],
+    ['venue', 'Venue'],
+    ['rsvp', 'RSVP'],
+  ];
+
   return (
     <MotionConfig reducedMotion="user">
       <motion.div
         className="scroll-progress react-progress"
         style={{ scaleX: progress }}
       />
-      <header>
-        <a className="brand" href="#home">
-          jithin & soumya.
+      <header className={scrolled || menu ? 'scrolled' : ''}>
+        <a className="brand" href="#home" onClick={() => setMenu(false)}>
+          jithin &amp; soumya.
         </a>
         <nav aria-label="Main navigation">
-          {[
-            ['invitation', 'Our invitation'],
-            ['celebrations', 'The celebrations'],
-            ['gallery', 'The moments'],
-            ['venue', 'The venue'],
-          ].map(([id, text]) => (
+          {navItems.map(([id, text]) => (
             <a key={id} href={'#' + id}>
               {text}
             </a>
@@ -670,6 +683,7 @@ function App() {
         <div className="header-actions">
           <Music />
           <button
+            type="button"
             className="menu-button"
             aria-label={menu ? 'Close navigation' : 'Open navigation'}
             aria-expanded={menu}
@@ -686,32 +700,30 @@ function App() {
         {menu && (
           <motion.div
             className="mobile-menu react-menu"
-            initial={{ opacity: 0, y: -15 }}
+            role="dialog"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
             onKeyDown={(e) => {
               if (e.key === 'Escape') setMenu(false);
             }}
           >
-            <span className="eyebrow">JITHIN & SOUMYA</span>
-            {[
-              ['invitation', 'Our invitation'],
-              ['celebrations', 'The celebrations'],
-              ['gallery', 'The moments'],
-              ['venue', 'The venue'],
-              ['rsvp', 'Your presence'],
-            ].map(([id, text], i) => (
-              <motion.a
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: i * 0.06 }}
-                href={'#' + id}
-                key={id}
-                onClick={() => setMenu(false)}
-              >
-                {text}
-              </motion.a>
-            ))}
+            <nav aria-label="Mobile sections">
+              {navItems.map(([id, text], i) => (
+                <motion.a
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.04 }}
+                  href={'#' + id}
+                  key={id}
+                  onClick={() => setMenu(false)}
+                >
+                  {text}
+                </motion.a>
+              ))}
+            </nav>
           </motion.div>
         )}
       </AnimatePresence>
@@ -722,49 +734,36 @@ function App() {
             <div className="portrait-border">
               <img
                 src="/assets/couple-bench.webp"
-                alt="The couple seated together, laughing on a Kerala veranda"
+                alt="Jithin and Soumya seated together on a Kerala veranda"
                 loading="lazy"
               />
             </div>
-            <p className="photo-caption" lang="ml">
-              ഒത്തിരി സ്നേഹത്തോടെ.
-            </p>
           </Reveal>
-          <Reveal className="invitation-copy" delay={0.1}>
-            <span className="eyebrow">A NOTE FROM US</span>
-            <h2>
-              It wouldn’t be the same
-              <br />
-              without you.
-            </h2>
+          <Reveal className="invitation-copy" delay={0.08}>
+            <h2>It wouldn’t be the same without you</h2>
             <p>
-              We’re getting married on Sunday, 13 September 2026, at
-              Prasannalakshmi Kalyana Mandapam.
+              We’re getting married on Sunday, 13 September 2026 at{' '}
+              {wedding.venue}.
             </p>
             <p>
-              Please join us and our families for the wedding, a good sadya, and
-              a day together.
+              Please join us and our families for the wedding ceremony, a sadya,
+              and a day spent together.
             </p>
             <p className="ml" lang="ml">
               ഞങ്ങളുടെ വിവാഹത്തിന് നിങ്ങളും വരണം.
             </p>
-            <div className="couple-signature">
-              With love,
-              <br />
-              Jithin & Soumya
-            </div>
+            <p className="couple-signature">With love, Jithin &amp; Soumya</p>
           </Reveal>
         </section>
         <Calendar />
         <Events />
-        <section className="quote-section">
+        <section className="quote-section" aria-label="Malayalam blessing">
           <Reveal>
             <p className="ml" lang="ml">
               ഒരു പുതിയ തുടക്കം.
               <br />
               ഒത്തിരി സ്നേഹത്തോടെ.
             </p>
-            <span>JITHIN & SOUMYA · 13 SEPTEMBER 2026</span>
           </Reveal>
         </section>
         <Gallery />
@@ -772,27 +771,17 @@ function App() {
           <div className="venue-picture">
             <img
               src="/assets/couple-walk.webp"
-              alt="The couple walking together in Kerala"
+              alt="Jithin and Soumya walking together in Kerala"
               loading="lazy"
             />
-            <div className="venue-picture-label">SEE YOU AT THE WEDDING</div>
           </div>
           <Reveal className="venue-content">
-            <span className="eyebrow">THE VENUE</span>
-            <h2>See you here.</h2>
-            <div className="venue-name">
-              <span>⌖</span>
-              <h3>
-                Prasannalakshmi
-                <br />
-                Kalyana Mandapam
-              </h3>
-            </div>
-            <p>Join us on Sunday, 13 September 2026.</p>
-            <div className="venue-date">
-              <span>THE WEDDING DAY</span>
-              <strong>Sunday, 13 September 2026</strong>
-            </div>
+            <h2>
+              Prasannalakshmi
+              <br />
+              Kalyana Mandapam
+            </h2>
+            <p className="venue-date">Sunday, 13 September 2026</p>
             <a
               className="button gold"
               href="https://www.google.com/maps/search/?api=1&query=Prasannalakshmi%20Kalyana%20Mandapam"
@@ -809,10 +798,9 @@ function App() {
         <RSVP />
         <section className="closing">
           <Reveal>
-            <span className="eyebrow">13 SEPTEMBER 2026</span>
-            <h2>See you at the wedding.</h2>
-            <p>With love, Jithin & Soumya.</p>
-            <button className="button" onClick={share}>
+            <h2>See you at the wedding</h2>
+            <p>With love, Jithin &amp; Soumya.</p>
+            <button type="button" className="button" onClick={share}>
               Share this invitation
             </button>
             <p id="share-message" role="status">
@@ -823,12 +811,18 @@ function App() {
       </main>
       <footer>
         <a className="brand" href="#home">
-          jithin & soumya.
+          jithin &amp; soumya.
         </a>
-        <span>Jithin Krishna & Soumya Raveendran</span>
-        <a href="#home">Back to the beginning ↑</a>
+        <span className="footer-names">
+          <span className="name-group">{wedding.groom}</span>{' '}
+          <span className="name-group">&amp; {wedding.bride}</span>
+        </span>
+        <a className="back-to-top" href="#home">
+          Back to the beginning ↑
+        </a>
       </footer>
     </MotionConfig>
   );
 }
+
 createRoot(document.getElementById('root')).render(<App />);

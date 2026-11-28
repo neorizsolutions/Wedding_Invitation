@@ -34,7 +34,7 @@ The calendar and invitation copy currently use 13 September 2026. Update their d
 
 ## Media and music
 
-The couple portraits and editorial images are AI-generated. The hero uses the user-supplied 10-second video, bundled as `public/assets/wedding-hero.mp4` and displayed in full 16:9 framing without cropping. Its original audio track has been removed without re-encoding the video. A subtle gradient and save-the-date text overlay are rendered by the website. The separate music control plays the configured song. Image scaling and zoom effects are disabled.
+The couple portraits and editorial images are AI-generated. The hero uses the user-supplied 10-second video, bundled as `public/assets/wedding-hero.mp4` in a full-viewport (`100svh`) opening with responsive focal framing. Its original audio track has been removed without re-encoding the video. A subtle gradient and the couple's names and wedding date are rendered over the video, with a transparent header that transitions to a solid background on scroll. The separate music control plays the configured song. Image scaling and zoom effects are disabled.
 
 Music uses a native audio element with looping and play/pause controls. The user-supplied Thudakam Mangalyam MP3 is bundled at `public/assets/thudakam-mangalyam.mp3` and configured in `src/content.js`. Guests click Music to start playback and click again to pause. No YouTube iframe or video popup is used. To replace the song, update `wedding.audioSrc` with the new asset URL.
 
