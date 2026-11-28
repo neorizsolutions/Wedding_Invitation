@@ -61,7 +61,7 @@ function Music() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('audio/')) {
-      setStatus('Please choose an audio file.');
+      setStatus('Please choos an audio file.');
       return;
     }
     if (blob.current) URL.revokeObjectURL(blob.current);
@@ -132,7 +132,7 @@ function Hero() {
     reduced = useReducedMotion();
   useEffect(() => {
     if (reduced) video.current?.pause();
-    else video.current?.play().catch(() => {});
+    else video.current?.play().catch(() => { });
   }, [reduced]);
   return (
     <section className="hero" id="home">
@@ -176,7 +176,7 @@ function Hero() {
           className="video-control"
           onClick={() =>
             video.current.paused
-              ? video.current.play().catch(() => {})
+              ? video.current.play().catch(() => { })
               : video.current.pause()
           }
           aria-label={
