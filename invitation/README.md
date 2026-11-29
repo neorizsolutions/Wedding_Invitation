@@ -21,35 +21,31 @@ npm run preview
 
 The production preview runs at http://127.0.0.1:4174. Serve `dist/` through HTTP; opening its HTML directly from the filesystem is unsupported.
 
-## Editing
+## Configuration (`src/content.js`)
 
-- `src/content.js`: couple names, wedding details, audio source, events, and gallery data.
-- `src/main.jsx`: invitation components, calendar download, gallery, music controls, and guest response builder.
-- `src/PetalScene.jsx`: lazy-loaded Three.js petals, suspended offscreen and disabled for reduced motion.
-- `src/style.css`: responsive layout and animation styling.
-- `public/assets/`: optimized photographs and save-the-date video.
-- `.openai/hosting.json`: existing Sites project identity and static deployment configuration.
+All wedding details, copy, media paths, and links live in `src/content.js`:
 
-The calendar and invitation copy currently use 13 September 2026. Update their date text in `src/main.jsx` alongside the content configuration when changing the event date.
+- `opening`: Opening cover label, couple names, subtitle, and button text.
+- `wedding.targetIso`: Explicit ISO timestamp in `Asia/Kolkata` (`+05:30`). Currently uses `2026-09-13T00:00:00+05:30` (midnight IST fallback) until the exact ceremony muhurtham time is confirmed. Because `13 September 2026` is already past relative to the current date, the countdown displays `00` across all units with `"The celebration has begun"`. Updating `targetIso` to a future ISO timestamp enables the live countdown automatically.
+- `wedding.venue`, `wedding.venueAddress`, `wedding.venueMapUrl`, `wedding.venueEmbedUrl`: Currently set to `Prasannalakshmi Kalyana Mandapam` with a venue-name Google Maps search URL and embed. Add confirmed `venueAddress` and an exact Google Maps pin/embed URL once finalized.
+- `wedding.rsvpPhone`: WhatsApp destination for RSVP responses (`917736361739` / `+91 7736361739`). Guests review and send their own WhatsApp message; responses are not stored automatically.
+- `wedding.publicUrl`: Deployed HTTPS website URL appended to WhatsApp invitation sharing (`wa.me/?text=...`). Leave empty until deployed; `localhost`, `127.0.0.1`, and `file://` URLs are automatically excluded.
+- `events`: Proposed 3-day Kerala Hindu celebration sequence (`11 September: Mehendi & family gathering`, `12 September: Wedding eve & blessings`, `13 September: Wedding ceremony & sadya`). Optional `time` and `location` strings render only when populated.
+- `photos`: Nine couple portraits (four featured previews + five additional photos shown via `"View full gallery"`).
 
 ## Media and music
 
-The couple portraits and editorial images are AI-generated. The hero uses the user-supplied 10-second video, bundled as `public/assets/wedding-hero.mp4` in a full-viewport (`100svh`) opening with responsive focal framing. Its original audio track has been removed without re-encoding the video. A subtle gradient and the couple's names and wedding date are rendered over the video, with a transparent header that transitions to a solid background on scroll. The separate music control plays the configured song. Image scaling and zoom effects are disabled.
+- Hero video: `public/assets/wedding-hero.mp4` (`10s`, muted, looping, faststart) with `public/assets/wedding-hero.webp` poster in a full-viewport (`100svh`) frame and responsive `object-position`.
+- Background audio: `public/assets/thudakam-mangalyam.mp3` triggered from the `"Open invitation"` click when permitted by browser policy and controllable from the header music toggle.
+- Typography: Self-hosted `.woff2` subsets for `Cormorant Garamond`, `DM Sans`, and `Noto Sans Malayalam` bundled via `src/fonts.css` and `src/fonts/` with `font-display: swap`.
 
-Music uses a native audio element with looping and play/pause controls. The user-supplied Thudakam Mangalyam MP3 is bundled at `public/assets/thudakam-mangalyam.mp3` and configured in `src/content.js`. Guests click Music to start playback and click again to pause. No YouTube iframe or video popup is used. To replace the song, update `wedding.audioSrc` with the new asset URL.
+## Details awaiting client confirmation
 
-Original source images and temporary local media tools are preserved on disk but excluded from Git. The application only requires the optimized assets in `public/assets/`.
-
-## Details awaiting confirmation
-
-- Muhurtham, family-specific ritual sequence, and sadya/reception times.
-- Full venue address and exact Google Maps link; the current link searches by name.
-- Final photographs and RSVP destination.
-
-The calendar exports an all-day event. The RSVP form creates a copyable message; it does not send or store responses. No backend or secrets are required.
+- Confirmed muhurtham and exact event clock times for the proposed 11–13 September sequence (`events[].time`, `wedding.targetIso`).
+- Full venue street address and exact Google Maps place/pin (`wedding.venueAddress`, `wedding.venueMapUrl`, `wedding.venueEmbedUrl`).
+- Deployed public website URL (`wedding.publicUrl`) for WhatsApp invitation sharing.
+- Client sign-off on the generated varied-outfit couple portraits and final photographs.
 
 ## Validation
 
-Production build and formatting checks are the pre-commit checks. Browser checks covered React startup, the Three.js canvas, fixed photo transforms, the four-photo gallery, event filters/details, mobile navigation, RSVP message generation, and no horizontal overflow at 390px. The supplied song is connected to the native audio control.
-
-Publication has not completed; no public deployment is claimed.
+Pre-commit checks are `npm run format:check` and `npm run build` inside `invitation/`.

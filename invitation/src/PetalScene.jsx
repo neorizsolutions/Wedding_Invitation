@@ -1,8 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-export default function PetalScene() {
+export default function PetalScene({ flourish = false }) {
   const host = useRef();
+  const flourishUntil = useRef(0);
+
+  useEffect(() => {
+    if (flourish) {
+      flourishUntil.current = performance.now() + 1800;
+    }
+  }, [flourish]);
 
   useEffect(() => {
     const element = host.current;
@@ -39,13 +46,13 @@ export default function PetalScene() {
     const material = new THREE.MeshBasicMaterial({
       color: 0xf7ead0,
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.34,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
 
-    // Place petals along outer margins so central faces and hero copy remain clear.
-    const petals = Array.from({ length: 22 }, (_, i) => {
+    // Keep petals along outer margins so central faces and hero copy remain unobstructed.
+    const petals = Array.from({ length: 24 }, (_, i) => {
       const mesh = new THREE.Mesh(geometry, material);
       const side = i % 2 === 0 ? -1 : 1;
       const edgeFraction = side * (0.58 + Math.random() * 0.36);
@@ -97,12 +104,18 @@ export default function PetalScene() {
       const delta = Math.min((t - previous) / 1000, 0.05);
       previous = t;
       if (!active || document.hidden) return;
+
+      const isFlourish = t < flourishUntil.current;
+      const speedMultiplier = isFlourish ? 2.4 : 1;
+      material.opacity = isFlourish ? 0.5 : 0.32;
+
       petals.forEach((p) => {
-        p.mesh.position.y -= p.speed * delta;
+        p.mesh.position.y -= p.speed * speedMultiplier * delta;
         p.mesh.position.x =
-          p.edgeFraction * halfWidth + Math.sin(t * 0.00035 + p.phase) * 0.12;
-        p.mesh.rotation.x += delta * 0.18;
-        p.mesh.rotation.z += delta * 0.12;
+          p.edgeFraction * halfWidth +
+          Math.sin(t * 0.0004 + p.phase) * (isFlourish ? 0.2 : 0.12);
+        p.mesh.rotation.x += delta * 0.18 * speedMultiplier;
+        p.mesh.rotation.z += delta * 0.12 * speedMultiplier;
         if (p.mesh.position.y < -halfHeight - 0.3) {
           p.mesh.position.y = halfHeight + 0.3;
         }
